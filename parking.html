@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkEase Elite — Advanced Smart Parking & Dynamic Billing System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS File Link -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark">
+
+    <nav class="navbar">
+        <div class="logo" onclick="switchView('dashboard')"><i class="fa-solid fa-square-parking"></i> ParkEase Elite</div>
+        <div class="nav-links">
+            <button class="nav-item active" id="nav-dashboard" onclick="switchView('dashboard')">Dashboard</button>
+            <button class="nav-item" id="nav-slots" onclick="switchView('slots')">Live Map & Layout</button>
+            <button class="nav-item" id="nav-history" onclick="switchView('history')">Records & Billing Logs</button>
+            <button class="nav-item" id="nav-admin" onclick="openAdminModal()" style="color: var(--warning);"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+            <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
+            <button class="btn-primary" id="authNavBtn" onclick="openAuthModal()">Login / Register</button>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+            <div class="dashboard-hero">
+                <h1>Smart Multi-Vehicle Parking & Dynamic Duration Billing</h1>
+                <p>Track real entry & exit date-time for Cars, Bikes, and Vans with automated day & hour fee calculation.</p>
+            </div>
+
+            <!-- Dynamic Hourly Rates Display -->
+            <div class="rates-banner">
+                <div class="rate-item"><i class="fa-solid fa-motorcycle" style="color:var(--accent);"></i> <span>Bike: ₹20 / Hr</span></div>
+                <div class="rate-item"><i class="fa-solid fa-car" style="color:var(--primary);"></i> <span>Car: ₹50 / Hr</span></div>
+                <div class="rate-item"><i class="fa-solid fa-van-shuttle" style="color:var(--warning);"></i> <span>Van / Minibus: ₹80 / Hr</span></div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon" style="background: rgba(99,102,241,0.15); color: var(--primary);"><i class="fa-solid fa-border-all"></i></div><div class="stat-info"><h3 id="statTotal">60</h3><p>Total Capacity</p></div></div>
+                <div class="stat-card"><div class="stat-icon" style="background: rgba(16,185,129,0.15); color: var(--accent);"><i class="fa-solid fa-circle-check"></i></div><div class="stat-info"><h3 id="statAvail">0</h3><p>🟢 Available</p></div></div>
+                <div class="stat-card"><div class="stat-icon" style="background: rgba(239,68,68,0.15); color: var(--danger);"><i class="fa-solid fa-car"></i></div><div class="stat-info"><h3 id="statOcc">0</h3><p>🔴 Occupied</p></div></div>
+                <div class="stat-card"><div class="stat-icon" style="background: rgba(234,179,8,0.15); color: var(--reserved);"><i class="fa-solid fa-lock"></i></div><div class="stat-info"><h3 id="statRes">0</h3><p>🟡 Reserved</p></div></div>
+                <div class="stat-card"><div class="stat-icon" style="background: rgba(16,185,129,0.15); color: var(--accent);"><i class="fa-solid fa-wallet"></i></div><div class="stat-info"><h3 id="statRev">₹0</h3><p>Total Revenue</p></div></div>
+            </div>
+
+            <div class="card">
+                <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <h2>Active Slot Management</h2>
+                    <input type="text" id="searchMain" class="form-control" placeholder="Search Plate, Model, Ticket..." style="width: 260px; margin:0;" oninput="renderSlotsGrid()">
+                </div>
+                
+                <div class="filter-group" style="margin-top: 1rem;">
+                    <span style="color:var(--text-muted); font-size:0.85rem; margin-right:10px;"><i class="fa-solid fa-layer-group"></i> Floors:</span>
+                    <button class="filter-tab active" onclick="setFilter('floor', 'All', this)">All Floors</button>
+                    <button class="filter-tab" onclick="setFilter('floor', 'Floor 1', this)">Floor 1 (8 Occupied)</button>
+                    <button class="filter-tab" onclick="setFilter('floor', 'Floor 2', this)">Floor 2 (10 Occupied)</button>
+                </div>
+                
+                <div class="filter-group">
+                    <span style="color:var(--text-muted); font-size:0.85rem; margin-right:10px;"><i class="fa-solid fa-filter"></i> Category:</span>
+                    <button class="filter-tab active" onclick="setFilter('category', 'All', this)">All Vehicles</button>
+                    <button class="filter-tab" onclick="setFilter('category', 'Car', this)">🚗 Cars</button>
+                    <button class="filter-tab" onclick="setFilter('category', 'Bike', this)">🏍️ Bikes</button>
+                    <button class="filter-tab" onclick="setFilter('category', 'Van', this)">🚐 Vans</button>
+                </div>
+
+                <div class="filter-group">
+                    <span style="color:var(--text-muted); font-size:0.85rem; margin-right:10px;"><i class="fa-solid fa-tag"></i> Status:</span>
+                    <button class="filter-tab active" onclick="setFilter('status', 'All', this)">All</button>
+                    <button class="filter-tab" onclick="setFilter('status', 'available', this)">🟢 Available</button>
+                    <button class="filter-tab" onclick="setFilter('status', 'occupied', this)">🔴 Occupied</button>
+                    <button class="filter-tab" onclick="setFilter('status', 'reserved', this)">🟡 Reserved</button>
+                    <button class="filter-tab" onclick="setFilter('status', 'maintenance', this)">🚧 Maintenance</button>
+                </div>
+
+                <div class="slots-grid" id="dashboardSlotsGrid"></div>
+            </div>
+        </section>
+
+        <!-- VIEW: LIVE MAP -->
+        <section id="view-slots" class="view-section">
+            <div class="card">
+                <h2>Interactive Parking Layout & Visual Status</h2>
+                <p style="color:var(--text-muted); margin-bottom:1.5rem;">Visual real-time floor grid with Car, Bike & Van photography.</p>
+                <div class="slots-grid" id="fullSlotsGrid"></div>
+            </div>
+        </section>
+
+        <!-- VIEW: HISTORY & REPORTS -->
+        <section id="view-history" class="view-section">
+            <div class="card">
+                <div class="section-header" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                    <h2>Parking Logs, Exit Duration & Final Invoices</h2>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn-primary" onclick="exportReportsCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                        <button class="btn-primary" style="background:var(--danger)" onclick="resetSystemData()"><i class="fa-solid fa-trash"></i> Reset Database</button>
+                    </div>
+                </div>
+                <div style="overflow-x: auto; margin-top: 1rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Vehicle & Model</th>
+                                <th>Slot / Category</th>
+                                <th>Entry Date & Time</th>
+                                <th>Exit Date & Time</th>
+                                <th>Total Duration</th>
+                                <th>Final Bill</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL: BOOKING & ENTRY -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal-card">
+            <button class="close-modal" onclick="closeModal('bookingModal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 style="margin-bottom: 0.5rem;">Vehicle Entry & Slot Booking</h2>
+            <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Select vehicle type, enter registration and capture live photo.</p>
+            
+            <form id="bookingForm" onsubmit="handleBookingSubmit(event)">
+                <input type="hidden" id="selectedSlotId">
+                <div class="form-row">
+                    <div>
+                        <label>Assigned Slot</label>
+                        <input type="text" id="displaySlotName" class="form-control" readonly>
+                    </div>
+                    <div>
+                        <label>Vehicle Type</label>
+                        <select class="form-control" id="vehicleCategory" onchange="updateVehicleCategoryPreview()">
+                            <option value="Car">🚗 Car (₹50 / hr)</option>
+                            <option value="Bike">🏍️ Bike (₹20 / hr)</option>
+                            <option value="Van">🚐 Van / Minibus (₹80 / hr)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="camera-ui" id="cameraBtn" onclick="simulatePhotoCapture()">
+                    <i class="fa-solid fa-camera" style="font-size: 2.5rem; margin-bottom:0.5rem; display:block;"></i>
+                    <span id="cameraText" style="font-weight:600;">Click to Capture Live Vehicle Image</span>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label>Vehicle Registration Number</label>
+                        <input type="text" id="vehiclePlate" class="form-control" placeholder="TN 37 AB 1234" required>
+                    </div>
+                    <div>
+                        <label>Vehicle Brand & Model</label>
+                        <input type="text" id="vehicleModel" class="form-control" placeholder="e.g. Honda City / Royal Enfield" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label>Customer Full Name</label>
+                        <input type="text" id="customerName" class="form-control" required>
+                    </div>
+                    <div>
+                        <label>Contact Phone Number</label>
+                        <input type="tel" id="customerPhone" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label>Entry Date & Time</label>
+                        <input type="text" id="entryDateTimePreview" class="form-control" readonly style="opacity:0.85;">
+                    </div>
+                    <div>
+                        <label>Payment Method (Post-paid at Exit)</label>
+                        <select class="form-control" id="paymentMethod">
+                            <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+                            <option value="Card">Credit / Debit Card</option>
+                            <option value="Cash">Cash at Barrier Gate</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem; font-size:1.1rem; margin-top: 0.5rem;">Confirm Entry & Generate Entry Pass</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ENTRY PASS RECEIPT -->
+    <div class="modal-overlay" id="ticketModal">
+        <div class="modal-card">
+            <button class="close-modal print-hide" onclick="closeModal('ticketModal')"><i class="fa-solid fa-xmark"></i></button>
+            <div class="ticket-box">
+                <h3 style="text-align: center; margin-bottom: 1rem;"><i class="fa-solid fa-receipt"></i> PARKEASE ENTRY PASS</h3>
+                <div class="ticket-row"><span>Ticket ID:</span> <strong id="tktId">---</strong></div>
+                <div class="ticket-row"><span>Vehicle Plate:</span> <strong id="tktPlate">---</strong></div>
+                <div class="ticket-row"><span>Model & Type:</span> <strong id="tktModel">---</strong></div>
+                <div class="ticket-row"><span>Customer:</span> <strong id="tktName">---</strong></div>
+                <div class="ticket-row"><span>Slot Number:</span> <strong id="tktSlot">---</strong></div>
+                <div class="ticket-row"><span>Entry Date & Time:</span> <strong id="tktTime">---</strong></div>
+                <div class="ticket-row"><span>Hourly Rate:</span> <strong id="tktRate">---</strong></div>
+                
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <img id="receiptQrCode" src="" alt="QR" style="width: 100px; height: 100px; background: white; padding: 5px; border-radius: 8px;">
+                    <p style="font-size: 0.75rem; margin-top: 0.5rem;">Keep this pass. Total duration will be calculated at exit barrier.</p>
+                </div>
+            </div>
+            <div class="print-hide" style="display:flex; gap:10px; margin-top: 1rem;">
+                <button class="btn-primary" style="flex:1; background:var(--bg-dark); border:1px solid var(--card-border);" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Entry Pass</button>
+                <button class="btn-primary" style="flex:1;" onclick="closeModal('ticketModal'); switchView('dashboard')">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GATE EXIT & FINAL DURATION BILL -->
+    <div class="modal-overlay" id="exitBillModal">
+        <div class="modal-card">
+            <button class="close-modal print-hide" onclick="closeModal('exitBillModal')"><i class="fa-solid fa-xmark"></i></button>
+            <div class="ticket-box exit-bill">
+                <h3 style="text-align: center; margin-bottom: 1rem;"><i class="fa-solid fa-file-invoice-dollar"></i> FINAL EXIT TAX INVOICE</h3>
+                <div style="text-align: center; margin-bottom: 1rem;">
+                    <img id="exitCarImage" src="" style="width: 100%; height: 130px; object-fit: cover; border-radius: 8px; border: 2px solid white;">
+                </div>
+                <div class="ticket-row"><span>Ticket Number:</span> <strong id="billTicketId">---</strong></div>
+                <div class="ticket-row"><span>Vehicle Plate:</span> <strong id="billPlate">---</strong></div>
+                <div class="ticket-row"><span>Category & Model:</span> <strong id="billModel">---</strong></div>
+                <div class="ticket-row"><span>Customer:</span> <strong id="billCustomer">---</strong></div>
+                <div class="ticket-row"><span>Entry Timestamp:</span> <strong id="billEntryTime">---</strong></div>
+                <div class="ticket-row"><span>Exit Timestamp:</span> <strong id="billExitTime">---</strong></div>
+                <div class="ticket-row" style="background: rgba(0,0,0,0.15); padding: 0.5rem; border-radius: 6px;">
+                    <span>⏱️ Total Parked Time:</span> <strong id="billDuration" style="font-size: 1.1rem; color: #fef08a;">---</strong>
+                </div>
+                <div class="ticket-row" style="margin-top: 0.5rem; font-size: 1.2rem; font-weight: 800;">
+                    <span>Total Billable Amount:</span> <strong id="billTotalAmount" style="font-size: 1.4rem;">₹0</strong>
+                </div>
+            </div>
+
+            <div class="print-hide" style="display:flex; gap:10px; margin-top: 1rem;">
+                <button class="btn-primary" style="flex:1; background:var(--bg-dark); border:1px solid var(--card-border);" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Invoice</button>
+                <button class="btn-primary" style="flex:1; background:var(--accent);" onclick="finalizeExitCheckout()">Collect Payment & Open Barrier</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADVANCE RESERVATION / ACTIONS -->
+    <div class="modal-overlay" id="actionModal">
+        <div class="modal-card">
+            <button class="close-modal" onclick="closeModal('actionModal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 id="actionTitle" style="margin-bottom: 1rem;">Slot Action</h2>
+            <p id="actionDesc" style="color:var(--text-muted); margin-bottom: 1.5rem;"></p>
+            <div id="actionButtons" style="display:flex; gap:10px; flex-direction:column;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: USER AUTHENTICATION (OTP LOGIN) -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal-card">
+            <button class="close-modal" onclick="closeModal('authModal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 style="margin-bottom: 1rem;">User Login / Registration</h2>
+            
+            <div id="authStep1">
+                <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Enter your details to receive an OTP verification code.</p>
+                <div class="form-control" style="background:transparent; border:none; padding:0;">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" class="form-control" placeholder="e.g. Praveenkumar G" required>
+                    <label>Email Address</label>
+                    <input type="email" id="regEmail" class="form-control" placeholder="praveen@example.com" required>
+                    <label>Mobile Number</label>
+                    <input type="tel" id="regPhone" class="form-control" placeholder="10-digit mobile number" required>
+                    <button class="btn-primary" style="width: 100%; padding: 1rem; font-size: 1.05rem;" onclick="sendOTP()">Send OTP</button>
+                </div>
+            </div>
+
+            <div id="authStep2" style="display: none;">
+                <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;" id="otpMessage">OTP has been sent to your phone.</p>
+                <div class="form-control" style="background:transparent; border:none; padding:0; text-align: center;">
+                    <label style="text-align: left;">Enter 6-digit OTP (Hint: 123456)</label>
+                    <input type="text" id="verifyOtpInput" class="form-control" placeholder="••••••" style="text-align: center; font-size: 1.5rem; letter-spacing: 10px;" maxlength="6">
+                    <button class="btn-primary" style="width: 100%; padding: 1rem; font-size: 1.05rem;" onclick="verifyOTP()">Verify OTP & Login</button>
+                    <button class="btn-primary" style="width: 100%; padding: 1rem; background: transparent; color: var(--primary); margin-top: 10px; border: 1px solid var(--primary);" onclick="backToStep1()">Back</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADMIN LOGIN -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal-card" style="max-width: 400px;">
+            <button class="close-modal" onclick="closeModal('adminModal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-shield-halved" style="color: var(--warning);"></i> Admin Portal</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.85rem;">Enter administrator credentials to access system overrides.</p>
+            <div class="form-control" style="background:transparent; border:none; padding:0;">
+                <label>Admin Username (Hint: admin)</label>
+                <input type="text" id="adminUser" class="form-control" placeholder="Username">
+                <label>Admin Password (Hint: admin123)</label>
+                <input type="password" id="adminPass" class="form-control" placeholder="Password">
+                <button class="btn-primary" style="width: 100%; padding: 1rem; background-color: var(--warning); color: #0f172a; font-weight: 800; font-size: 1.05rem;" onclick="verifyAdmin()">Login as Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS File Link -->
+    <script src="script.js"></script>
+</body>
+</html>
